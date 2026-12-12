@@ -3,7 +3,7 @@ echo ""
 echo "========== HEALTH CHECK =========="
 
 TARGET_IP="192.168.11.129"
-PORT="3000"
+PORT="${PORT:-3000}"
 
 echo "Waiting for Juice Shop to start on http://$TARGET_IP:$PORT..."
 

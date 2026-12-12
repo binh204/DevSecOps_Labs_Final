@@ -3,13 +3,16 @@
 echo ""
 echo "========== OWASP ZAP =========="
 
+ZAP_TARGET="${ZAP_TARGET:-http://192.168.11.129:3001}"
+echo "Target: $ZAP_TARGET"
+
 mkdir -p ./reports/zap
 
 docker compose run --pull missing --rm \
     -e PYTHONUNBUFFERED=1 \
     zap \
     zap-full-scan.py \
-    -t http://192.168.11.129:3000 \
+    -t "$ZAP_TARGET" \
     -j \
     -m 3 \
     -T 10 \

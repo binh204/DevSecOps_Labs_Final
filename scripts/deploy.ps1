@@ -10,9 +10,12 @@ fi
 
 TARGET_IP="192.168.11.129"
 TARGET_USER="target_server"
+CONTAINER_NAME="${CONTAINER_NAME:-juice-shop}"
+HOST_PORT="${HOST_PORT:-3000}"
+RESTART_POLICY="${RESTART_POLICY:-always}"
 IMAGE_NAME="ghcr.io/binh204/juice-shop:$IMAGE_TAG"
 
-echo "Deploying image: $IMAGE_NAME to $TARGET_USER@$TARGET_IP..."
+echo "Deploying image: $IMAGE_NAME to $TARGET_USER@$TARGET_IP (container: $CONTAINER_NAME, port: $HOST_PORT)..."
 
 # Options SSH dùng chung
 SSH_CMD="ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 $TARGET_USER@$TARGET_IP"
@@ -33,13 +36,13 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# 3. Xóa container juice-shop cũ (dùng rm -f trực tiếp)
-echo "3. Removing old juice-shop container..."
-$SSH_CMD "docker rm -f juice-shop 2>/dev/null || true"
+# 3. Xóa container cũ (dùng rm -f trực tiếp)
+echo "3. Removing old $CONTAINER_NAME container..."
+$SSH_CMD "docker rm -f $CONTAINER_NAME 2>/dev/null || true"
 
 # 4. Khởi chạy container mới từ Image vừa pull về từ GHCR
-echo "4. Starting new juice-shop container in unsafe mode..."
-$SSH_CMD "docker run -d --name juice-shop --log-driver syslog --log-opt tag=juice-shop -e NODE_ENV=unsafe -p 3000:3000 --restart always $IMAGE_NAME"
+echo "4. Starting new $CONTAINER_NAME container on port $HOST_PORT..."
+$SSH_CMD "docker run -d --name $CONTAINER_NAME --log-driver syslog --log-opt tag=$CONTAINER_NAME -e NODE_ENV=unsafe -p $HOST_PORT:3000 --restart $RESTART_POLICY $IMAGE_NAME"
 if [ $? -ne 0 ]; then
     echo "ERROR: Docker run on target server failed!" >&2
     exit 1
